@@ -1,0 +1,262 @@
+services:
+  postgres:
+    restart: unless-stopped
+    image: timescale/timescaledb:2.17.2-pg15
+    environment:
+      POSTGRES_USER: monitra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-monitra}
+      POSTGRES_DB: monitra
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: timescale/timescaledb:2.17.2-pg15
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../migrations:/migrations:ro
+      - ./scripts/migrate.sh:/migrate.sh:ro
+    entrypoint: ["/bin/sh", "/migrate.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: monitra
+      PGPASSWORD: ${POSTGRES_PASSWORD:-monitra}
+      PGDATABASE: monitra
+
+  mailhog:
+    profiles:
+      - dev
+    restart: unless-stopped
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  keycloak:
+    restart: unless-stopped
+    # 21+ images need x86-64-v2 (SSE4.2). E5405 and similar CPUs: stay on 20.0.x.
+    image: quay.io/keycloak/keycloak:20.0.5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: dev-file
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_RELATIVE_PATH: /auth
+      # Do not use ${KC_PROXY:-edge} — an empty KC_PROXY= line in .env becomes "" and Keycloak crashes.
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-localhost}
+      KC_PROXY: edge
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: ${KC_HOSTNAME_STRICT_HTTPS:-false}
+    volumes:
+      - ./keycloak/realm-monitra.json:/opt/keycloak/data/import/realm-monitra.json:ro
+      - keycloak_data:/opt/keycloak/data
+    ports:
+      - "8080:8080"
+    # Image often has no curl; port check is enough (E5405 hosts can be slow — long start_period).
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null || wget -qO- http://127.0.0.1:8080/auth/realms/master >/dev/null 2>&1",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 360s
+
+  keycloak-config:
+    image: quay.io/keycloak/keycloak:20.0.5
+    depends_on:
+      keycloak:
+        condition: service_started
+    volumes:
+      - ./scripts/keycloak-post-config.sh:/keycloak-post-config.sh:ro
+    entrypoint: ["/bin/sh", "/keycloak-post-config.sh"]
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080/auth
+      KEYCLOAK_REALM: monitra
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_REDIRECT_URIS: ${KC_REDIRECT_URIS:-}
+      KC_WEB_ORIGINS: ${KC_WEB_ORIGINS:-}
+      KC_SMTP_HOST: ${KC_SMTP_HOST:-}
+      KC_SMTP_PORT: ${KC_SMTP_PORT:-}
+      KC_SMTP_FROM: ${KC_SMTP_FROM:-}
+      KC_SMTP_USER: ${KC_SMTP_USER:-}
+      KC_SMTP_PASSWORD: ${KC_SMTP_PASSWORD:-}
+      KC_SMTP_SSL: ${KC_SMTP_SSL:-}
+      KC_SMTP_STARTTLS: ${KC_SMTP_STARTTLS:-}
+
+  api:
+    restart: unless-stopped
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://monitra:monitra@postgres:5432/monitra}
+      REDIS_URL: redis://redis:6379/0
+      KEYCLOAK_URL: http://keycloak:8080/auth
+      KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost/auth}
+      KEYCLOAK_REALM: monitra
+      KEYCLOAK_CLIENT_ID: monitra-api
+      KEYCLOAK_API_CLIENT_SECRET: ${KEYCLOAK_API_CLIENT_SECRET:-monitra-api-secret-change-me}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      SMTP_HOST: ${SMTP_HOST:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-noreply@localhost}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:5173,http://127.0.0.1}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
+      FIREBASE_CREDENTIALS_PATH: ${FIREBASE_CREDENTIALS_PATH:-/app/firebase-service-account.json}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+      PRO_UPGRADE_URL: ${PRO_UPGRADE_URL:-https://monitra.ru}
+      ENV: ${ENV:-development}
+    volumes:
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  scheduler:
+    restart: unless-stopped
+    build:
+      context: ../workers
+      dockerfile: scheduler/Dockerfile
+    cap_add:
+      - NET_RAW
+    environment:
+      DATABASE_URL: ${DATABASE_URL_SYNC:-postgres://monitra:monitra@postgres:5432/monitra?sslmode=disable}
+      REDIS_URL: redis://redis:6379/0
+      SCAN_INTERVAL: 10s
+      METRICS_ADDR: :9101
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  alerter:
+    restart: unless-stopped
+    build:
+      context: ../workers
+      dockerfile: alerter/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL_SYNC:-postgres://monitra:monitra@postgres:5432/monitra?sslmode=disable}
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: ${SMTP_HOST:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-noreply@localhost}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
+      METRICS_ADDR: :9102
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  bot:
+    restart: unless-stopped
+    build:
+      context: ../bot
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      API_URL: http://api:8000
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      - api
+      - redis
+    profiles:
+      - bot
+
+  ingest:
+    restart: unless-stopped
+    build:
+      context: ../ingest
+    environment:
+      DATABASE_URL: ${DATABASE_URL_SYNC:-postgres://monitra:monitra@postgres:5432/monitra?sslmode=disable}
+      REDIS_URL: redis://redis:6379/0
+      INGEST_AES_KEY: ${INGEST_AES_KEY:-monitra-dev-ingest-key-32bytes!!}
+      INGEST_MTLS_ENABLED: ${INGEST_MTLS_ENABLED:-false}
+      INGEST_ADDR: :8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+      args:
+        VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL:-http://localhost/auth}
+        VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM:-monitra}
+        VITE_KEYCLOAK_CLIENT_ID: ${VITE_KEYCLOAK_CLIENT_ID:-monitra-web}
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
+        VITE_APP_URL: ${APP_PUBLIC_URL:-http://localhost}
+        VITE_ADMIN_EMAILS: ${VITE_ADMIN_EMAILS:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+    depends_on:
+      - api
+
+  nginx:
+    restart: unless-stopped
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "8443:8443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+      keycloak:
+        condition: service_started
+      ingest:
+        condition: service_started
+
+volumes:
+  pgdata:
+  keycloak_data:

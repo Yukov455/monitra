@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/>
+    </marker>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11303a"/>
+      <stop offset="1" stop-color="#0f1729"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="560" rx="24" fill="#0a0f1a"/>
+
+  <text x="64" y="70" fill="#f1f5f9" font-size="30" font-weight="800">Как работает Monitra</text>
+  <text x="64" y="102" fill="#94a3b8" font-size="17">Проверки и агенты собирают данные, Monitra находит сбой и сразу сообщает команде и клиентам.</text>
+
+  <!-- column labels -->
+  <g font-size="13" font-weight="700" letter-spacing="1.5" fill="#64748b">
+    <text x="64" y="150">1 · ЧТО ПРОВЕРЯЕМ</text>
+    <text x="484" y="150">2 · MONITRA НА ВАШЕМ СЕРВЕРЕ</text>
+    <text x="924" y="150">3 · КТО УЗНАЁТ</text>
+  </g>
+
+  <!-- sources -->
+  <g>
+    <rect x="64" y="170" width="320" height="160" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <text x="88" y="208" fill="#f1f5f9" font-size="20" font-weight="700">Сайты, API, сервисы</text>
+    <text x="88" y="236" fill="#94a3b8" font-size="15">Проверки снаружи, по расписанию</text>
+    <g font-size="13" font-weight="600">
+      <rect x="88" y="256" width="54" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="115" y="274" fill="#2dd4bf" text-anchor="middle">HTTP</text>
+      <rect x="148" y="256" width="46" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="171" y="274" fill="#2dd4bf" text-anchor="middle">TCP</text>
+      <rect x="200" y="256" width="50" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="225" y="274" fill="#2dd4bf" text-anchor="middle">Ping</text>
+      <rect x="256" y="256" width="44" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="278" y="274" fill="#2dd4bf" text-anchor="middle">SSL</text>
+      <rect x="306" y="256" width="50" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="331" y="274" fill="#2dd4bf" text-anchor="middle">DNS</text>
+      <rect x="88" y="290" width="56" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="116" y="308" fill="#2dd4bf" text-anchor="middle">Порт</text>
+      <rect x="150" y="290" width="128" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="214" y="308" fill="#2dd4bf" text-anchor="middle">Ключевое слово</text>
+      <rect x="284" y="290" width="88" height="26" rx="7" fill="#14b8a6" fill-opacity="0.12"/><text x="328" y="308" fill="#2dd4bf" text-anchor="middle">Heartbeat</text>
+    </g>
+
+    <rect x="64" y="350" width="320" height="160" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <text x="88" y="388" fill="#f1f5f9" font-size="20" font-weight="700">Серверы с агентом</text>
+    <text x="88" y="416" fill="#94a3b8" font-size="15">Linux, Windows, Proxmox VE</text>
+    <g font-size="13" font-weight="600">
+      <rect x="88" y="436" width="50" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="113" y="454" fill="#4ade80" text-anchor="middle">CPU</text>
+      <rect x="144" y="436" width="52" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="170" y="454" fill="#4ade80" text-anchor="middle">RAM</text>
+      <rect x="202" y="436" width="56" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="230" y="454" fill="#4ade80" text-anchor="middle">Диск</text>
+      <rect x="264" y="436" width="56" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="292" y="454" fill="#4ade80" text-anchor="middle">Логи</text>
+      <rect x="88" y="470" width="70" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="123" y="488" fill="#4ade80" text-anchor="middle">Docker</text>
+      <rect x="164" y="470" width="44" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="186" y="488" fill="#4ade80" text-anchor="middle">VM</text>
+      <rect x="214" y="470" width="98" height="26" rx="7" fill="#16a34a" fill-opacity="0.14"/><text x="263" y="488" fill="#4ade80" text-anchor="middle">IPMI-датчики</text>
+    </g>
+  </g>
+
+  <!-- arrows in -->
+  <path d="M392 250 C 430 250, 440 300, 476 300" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M392 430 C 430 430, 440 380, 476 380" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- core -->
+  <rect x="484" y="170" width="400" height="340" rx="20" fill="url(#core)" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="2"/>
+  <g>
+    <rect x="508" y="194" width="170" height="86" rx="12" fill="#0a0f1a" stroke="#1e2d4a"/>
+    <text x="524" y="224" fill="#f1f5f9" font-size="17" font-weight="700">Планировщик</text>
+    <text x="524" y="248" fill="#94a3b8" font-size="13">запускает проверки</text>
+    <text x="524" y="266" fill="#94a3b8" font-size="13">каждые 5 минут</text>
+
+    <rect x="690" y="194" width="170" height="86" rx="12" fill="#0a0f1a" stroke="#1e2d4a"/>
+    <text x="706" y="224" fill="#f1f5f9" font-size="17" font-weight="700">Ingest</text>
+    <text x="706" y="248" fill="#94a3b8" font-size="13">принимает метрики</text>
+    <text x="706" y="266" fill="#94a3b8" font-size="13">и логи от агентов</text>
+
+    <rect x="508" y="296" width="352" height="86" rx="12" fill="#0a0f1a" stroke="#14b8a6" stroke-opacity="0.6"/>
+    <text x="524" y="326" fill="#2dd4bf" font-size="17" font-weight="700">Инциденты и алерты</text>
+    <text x="524" y="350" fill="#94a3b8" font-size="13">статус меняется на «сбой» → открывается инцидент →</text>
+    <text x="524" y="368" fill="#94a3b8" font-size="13">уведомление уходит в выбранные каналы</text>
+
+    <rect x="508" y="398" width="170" height="88" rx="12" fill="#0a0f1a" stroke="#1e2d4a"/>
+    <text x="524" y="428" fill="#f1f5f9" font-size="17" font-weight="700">Кабинет и API</text>
+    <text x="524" y="452" fill="#94a3b8" font-size="13">FastAPI, React,</text>
+    <text x="524" y="470" fill="#94a3b8" font-size="13">вход через Keycloak</text>
+
+    <rect x="690" y="398" width="170" height="88" rx="12" fill="#0a0f1a" stroke="#1e2d4a"/>
+    <text x="706" y="428" fill="#f1f5f9" font-size="17" font-weight="700">История</text>
+    <text x="706" y="452" fill="#94a3b8" font-size="13">PostgreSQL +</text>
+    <text x="706" y="470" fill="#94a3b8" font-size="13">TimescaleDB, Redis</text>
+  </g>
+
+  <!-- arrows out -->
+  <path d="M892 250 C 910 250, 905 230, 916 230" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M892 340 L 916 340" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M892 440 C 910 440, 905 450, 916 450" fill="none" stroke="#2dd4bf" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- outputs -->
+  <g>
+    <rect x="924" y="170" width="292" height="104" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <circle cx="954" cy="204" r="8" fill="#e11d48"/>
+    <text x="974" y="210" fill="#f1f5f9" font-size="19" font-weight="700">Дежурный инженер</text>
+    <text x="948" y="240" fill="#94a3b8" font-size="14">Email и Telegram: «упало» и</text>
+    <text x="948" y="260" fill="#94a3b8" font-size="14">«восстановилось» с причиной</text>
+
+    <rect x="924" y="288" width="292" height="104" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <circle cx="954" cy="322" r="8" fill="#ca8a04"/>
+    <text x="974" y="328" fill="#f1f5f9" font-size="19" font-weight="700">Ваши клиенты</text>
+    <text x="948" y="358" fill="#94a3b8" font-size="14">Публичная страница статуса</text>
+    <text x="948" y="378" fill="#94a3b8" font-size="14">с аптаймом и инцидентами</text>
+
+    <rect x="924" y="406" width="292" height="104" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <circle cx="954" cy="440" r="8" fill="#16a34a"/>
+    <text x="974" y="446" fill="#f1f5f9" font-size="19" font-weight="700">Команда</text>
+    <text x="948" y="476" fill="#94a3b8" font-size="14">Инциденты, дела, журнал,</text>
+    <text x="948" y="496" fill="#94a3b8" font-size="14">роли и окна обслуживания</text>
+  </g>
+</svg>

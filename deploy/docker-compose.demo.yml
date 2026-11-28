@@ -1,0 +1,12 @@
+# Demo UI only — no Keycloak, Postgres, API, or workers.
+# Open http://localhost:8088 after `make demo`
+services:
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        VITE_DEMO_MODE: "true"
+        VITE_API_URL: /api/v1
+    ports:
+      - "8088:80"

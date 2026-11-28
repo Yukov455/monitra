@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+deploy/.bootstrap-credentials
+deploy/firebase-service-account.json
+android/app/google-services.json
+android/local.properties
+android/.gradle/
+android/**/build/
+android/*.jks
+android/*.keystore
+android/release/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Go
+bin/
+*.exe
+*.test
+
+# Node
+node_modules/
+dist/
+*.local
+web/coverage/
+coverage/
+.coverage
+**/coverage.xml
+api/.coverage
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Docker
+.deploy-data/
+
+# Local media generator output
+tools/monitra-media/out/
+tools/monitra-media/.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+deploy/.infra-credentials
+deploy/.cloud-credentials
+deploy/.seed-credentials-*
+deploy/.lab-credentials
+deploy/.vaultwarden-import-*.csv
+deploy/.platform-admin-credentials
+deploy/.env
+deploy/migration-bundle/
+
+# Local agent tooling (skills, IDE agent config)
+.agents/
+.cursor/
+skills-lock.json
+

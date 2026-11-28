@@ -1,0 +1,4 @@
+# Self-hosted Monitra: only public status pages are crawlable.
+User-agent: *
+Allow: /status/
+Disallow: /

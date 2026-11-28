@@ -1,0 +1,696 @@
+import type {
+  AlertContact,
+  Check,
+  DashboardSummary,
+  Incident,
+  Integration,
+  MaintenanceWindow,
+  Org,
+  StatusPageConfig,
+  UserPlan,
+} from './api'
+import type { Rack, RackServer } from '../types/rack'
+import { getServerStatus } from './racks'
+import { generateDemoTimelinePoints } from './demoTimeline'
+
+export const demoOrg: Org = {
+  id: '00000000-0000-4000-8000-000000000001',
+  name: 'Демо-организация',
+  slug: 'demo',
+}
+
+export const demoChecks: Check[] = [
+  {
+    id: '10000000-0000-4000-8000-000000000001',
+    org_id: demoOrg.id,
+    name: 'API Monitra (внутр.)',
+    type: 'http',
+    url: 'http://api:8000/health',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 30,
+    status: 'up',
+    last_checked_at: new Date().toISOString(),
+    last_response_ms: 42,
+    uptime_percent: 99.95,
+    uptime_24h: 100,
+    uptime_7d: 99.98,
+    uptime_30d: 99.95,
+    group: 'Production',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000002',
+    org_id: demoOrg.id,
+    name: 'Keycloak SSO (внутр.)',
+    type: 'http',
+    url: 'http://keycloak:8080/auth/health/ready',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 120,
+    timeout_seconds: 30,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 45000).toISOString(),
+    last_response_ms: 88,
+    uptime_percent: 99.8,
+    uptime_24h: 99.9,
+    uptime_7d: 99.85,
+    uptime_30d: 99.8,
+    group: 'Production',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000003',
+    org_id: demoOrg.id,
+    name: 'Сайт example.com',
+    type: 'http',
+    url: 'https://example.com/',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 300,
+    timeout_seconds: 30,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 120000).toISOString(),
+    last_response_ms: 312,
+    uptime_percent: 99.12,
+    uptime_24h: 99.5,
+    uptime_7d: 99.2,
+    uptime_30d: 99.12,
+    group: 'Продакшен',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000009',
+    org_id: demoOrg.id,
+    name: 'Server-01 — API Gateway',
+    type: 'http',
+    url: 'https://monitra.example.com/api/health',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 30,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 20000).toISOString(),
+    last_response_ms: 95,
+    uptime_percent: 99.85,
+    uptime_24h: 99.9,
+    uptime_7d: 99.8,
+    uptime_30d: 99.85,
+    group: 'Продакшен',
+  },
+  {
+    id: '10000000-0000-4000-8000-00000000000b',
+    org_id: demoOrg.id,
+    name: 'Nginx /health',
+    type: 'http',
+    url: 'http://127.0.0.1/health',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 10,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 10000).toISOString(),
+    last_response_ms: 12,
+    uptime_percent: 100,
+    uptime_24h: 100,
+    uptime_7d: 100,
+    uptime_30d: 100,
+    group: 'Инфраструктура',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000004',
+    org_id: demoOrg.id,
+    name: 'Магазин — keyword',
+    type: 'keyword',
+    url: 'https://shop.example/checkout',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 30,
+    status: 'degraded',
+    last_checked_at: new Date(Date.now() - 90000).toISOString(),
+    last_response_ms: 890,
+    uptime_percent: 98.4,
+    uptime_24h: 97.2,
+    uptime_7d: 98.1,
+    uptime_30d: 98.4,
+    group: 'Marketing',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000005',
+    org_id: demoOrg.id,
+    name: 'DB Host Ping',
+    type: 'ping',
+    url: null,
+    host: 'postgres.internal',
+    port: null,
+    method: 'ICMP',
+    interval_seconds: 60,
+    timeout_seconds: 10,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 30000).toISOString(),
+    last_response_ms: 12,
+    uptime_percent: 100,
+    uptime_24h: 100,
+    uptime_7d: 100,
+    uptime_30d: 100,
+    group: 'Infrastructure',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000006',
+    org_id: demoOrg.id,
+    name: 'Redis Port 6379',
+    type: 'port',
+    url: null,
+    host: 'redis.internal',
+    port: 6379,
+    method: 'TCP',
+    interval_seconds: 60,
+    timeout_seconds: 15,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 55000).toISOString(),
+    last_response_ms: 8,
+    uptime_percent: 99.99,
+    uptime_24h: 100,
+    uptime_7d: 99.99,
+    uptime_30d: 99.99,
+    group: 'Infrastructure',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000007',
+    org_id: demoOrg.id,
+    name: 'Worker Heartbeat',
+    type: 'heartbeat',
+    url: null,
+    host: null,
+    port: null,
+    method: 'POST',
+    interval_seconds: 300,
+    timeout_seconds: 30,
+    status: 'paused',
+    last_checked_at: new Date(Date.now() - 3600000).toISOString(),
+    last_response_ms: null,
+    uptime_percent: 95.0,
+    uptime_24h: 0,
+    uptime_7d: 92.0,
+    uptime_30d: 95.0,
+    group: 'Infrastructure',
+  },
+  {
+    id: '10000000-0000-4000-8000-00000000000c',
+    org_id: demoOrg.id,
+    name: 'TCP monitra.example.com:443',
+    type: 'tcp',
+    url: null,
+    host: 'monitra.example.com',
+    port: 443,
+    method: 'GET',
+    interval_seconds: 120,
+    timeout_seconds: 15,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 35000).toISOString(),
+    last_response_ms: 48,
+    uptime_percent: 99.92,
+    uptime_24h: 99.95,
+    uptime_7d: 99.9,
+    uptime_30d: 99.92,
+    group: 'Продакшен',
+  },
+  {
+    id: '10000000-0000-4000-8000-00000000000d',
+    org_id: demoOrg.id,
+    name: 'PostgreSQL Primary (Server-02)',
+    type: 'port',
+    url: null,
+    host: 'postgres.internal',
+    port: 5432,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 10,
+    status: 'up',
+    last_checked_at: new Date(Date.now() - 25000).toISOString(),
+    last_response_ms: 6,
+    uptime_percent: 100,
+    uptime_24h: 100,
+    uptime_7d: 100,
+    uptime_30d: 100,
+    group: 'Инфраструктура',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000008',
+    org_id: demoOrg.id,
+    name: 'Устаревший API (тест down)',
+    type: 'http',
+    url: 'http://legacy.example.invalid/v1',
+    host: null,
+    port: null,
+    method: 'GET',
+    interval_seconds: 60,
+    timeout_seconds: 30,
+    status: 'down',
+    last_checked_at: new Date(Date.now() - 180000).toISOString(),
+    last_response_ms: null,
+    uptime_percent: 87.5,
+    uptime_24h: 82.1,
+    uptime_7d: 89.0,
+    uptime_30d: 87.5,
+    group: 'Production',
+  },
+]
+
+export const demoSummary: DashboardSummary = {
+  total: demoChecks.length,
+  up: demoChecks.filter((c) => c.status === 'up').length,
+  down: demoChecks.filter((c) => c.status === 'down').length,
+  degraded: demoChecks.filter((c) => c.status === 'degraded').length,
+  paused: demoChecks.filter((c) => c.status === 'paused').length,
+  avg_response_ms: 156,
+}
+
+export const demoIncidents: Incident[] = [
+  {
+    id: '30000000-0000-4000-8000-000000000001',
+    check_id: '10000000-0000-4000-8000-000000000008',
+    org_id: demoOrg.id,
+    status: 'open',
+    started_at: new Date(Date.now() - 7200000).toISOString(),
+    resolved_at: null,
+    duration_minutes: 120,
+    message: 'Таймаут соединения через 30 с',
+    check_name: 'Legacy API',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000002',
+    check_id: '10000000-0000-4000-8000-000000000004',
+    org_id: demoOrg.id,
+    status: 'open',
+    started_at: new Date(Date.now() - 3600000).toISOString(),
+    resolved_at: null,
+    duration_minutes: 60,
+    message: 'Фраза «Заказ оформлен» не найдена — медленный ответ',
+    check_name: 'Checkout — keyword',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000003',
+    check_id: '10000000-0000-4000-8000-000000000008',
+    org_id: demoOrg.id,
+    status: 'resolved',
+    started_at: new Date(Date.now() - 86400000 * 3).toISOString(),
+    resolved_at: new Date(Date.now() - 86400000 * 3 + 4500000).toISOString(),
+    duration_minutes: 75,
+    message: 'HTTP 503 — пересечение с окном обслуживания',
+    check_name: 'Legacy API',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000004',
+    check_id: '10000000-0000-4000-8000-000000000003',
+    org_id: demoOrg.id,
+    status: 'resolved',
+    started_at: new Date(Date.now() - 86400000 * 7).toISOString(),
+    resolved_at: new Date(Date.now() - 86400000 * 7 + 1200000).toISOString(),
+    duration_minutes: 20,
+    message: 'Повышенная задержка (>2 с)',
+    check_name: 'Marketing Site',
+  },
+]
+
+export const demoAlertContacts: AlertContact[] = [
+  {
+    id: '40000000-0000-4000-8000-000000000001',
+    org_id: demoOrg.id,
+    name: 'Команда эксплуатации',
+    type: 'email',
+    value: 'ops@monitra.local',
+    verified: true,
+    enabled: true,
+  },
+  {
+    id: '40000000-0000-4000-8000-000000000002',
+    org_id: demoOrg.id,
+    name: 'Дежурный SMS',
+    type: 'sms',
+    value: '+7 *** *** 42-42',
+    verified: true,
+    enabled: true,
+  },
+  {
+    id: '40000000-0000-4000-8000-000000000003',
+    org_id: demoOrg.id,
+    name: 'Slack #incidents',
+    type: 'webhook',
+    value: 'https://hooks.example/slack/…',
+    verified: true,
+    enabled: true,
+  },
+  {
+    id: '40000000-0000-4000-8000-000000000004',
+    org_id: demoOrg.id,
+    name: 'Telegram Bot',
+    type: 'telegram',
+    value: '@monitra_alerts',
+    verified: false,
+    enabled: false,
+  },
+]
+
+export const demoIntegrations: Integration[] = [
+  {
+    id: 'email',
+    name: 'Email',
+    description: 'Уведомления о сбоях на почту — настраивается в контактах алертов',
+    connected: false,
+    available: true,
+    configure_path: '/alert-contacts',
+    category: 'notifications',
+  },
+  {
+    id: 'telegram',
+    name: 'Telegram',
+    description: 'Мгновенные алерты в чат или бот Monitra',
+    connected: false,
+    available: true,
+    configure_path: '/alert-contacts',
+    category: 'notifications',
+  },
+  {
+    id: 'webhook',
+    name: 'Свой вебхук',
+    description: 'JSON POST на любой HTTPS URL при инциденте',
+    connected: false,
+    available: true,
+    configure_path: '/alert-contacts',
+    category: 'developer',
+  },
+  {
+    id: 'slack',
+    name: 'Slack',
+    description: 'Пока недоступно — используйте webhook или Telegram',
+    connected: false,
+    available: false,
+    category: 'notifications',
+  },
+  {
+    id: 'pagerduty',
+    name: 'PagerDuty',
+    description: 'Пока недоступно',
+    connected: false,
+    available: false,
+    category: 'incident',
+  },
+]
+
+export const demoStatusPages: StatusPageConfig[] = [
+  {
+    id: '50000000-0000-4000-8000-000000000001',
+    org_id: demoOrg.id,
+    name: 'Публичный статус Monitra',
+    slug: 'demo',
+    published: true,
+    monitor_count: 6,
+    custom_domain: null,
+  },
+]
+
+export const demoMaintenance: MaintenanceWindow[] = [
+  {
+    id: '60000000-0000-4000-8000-000000000001',
+    org_id: demoOrg.id,
+    name: 'Миграция базы данных',
+    status: 'scheduled',
+    starts_at: new Date(Date.now() + 86400000 * 2).toISOString(),
+    ends_at: new Date(Date.now() + 86400000 * 2 + 7200000).toISOString(),
+    monitors: ['DB Host Ping', 'Redis Port 6379'],
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000002',
+    org_id: demoOrg.id,
+    name: 'Деплой маркетингового сайта',
+    status: 'completed',
+    starts_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+    ends_at: new Date(Date.now() - 86400000 * 5 + 3600000).toISOString(),
+    monitors: ['Marketing Site'],
+  },
+]
+
+export const demoRacks: Rack[] = [
+  {
+    id: '70000000-0000-4000-8000-000000000001',
+    org_id: demoOrg.id,
+    name: 'Стойка A1',
+    location: 'Зал 1 — ряд A',
+    hall_id: '90000000-0000-4000-8000-000000000001',
+    row_id: '91000000-0000-4000-8000-000000000001',
+    map_x: 0,
+    map_z: 0,
+    map_rotation: 0,
+    height_u: 42,
+    description: 'Основной продакшен-кластер',
+    servers: [
+      {
+        id: '80000000-0000-4000-8000-000000000001',
+        rack_id: '70000000-0000-4000-8000-000000000001',
+        name: 'API Gateway',
+        hostname: '10.10.1.10',
+        u_position: 39,
+        u_height: 2,
+        ping_enabled: true,
+        ping_target: '10.10.1.10',
+        ping_status: 'up',
+        agent_host: 'VIRT1',
+        ports: [
+          { port: 443, status: 'up' },
+          { port: 80, status: 'up' },
+        ],
+        power_draw_watts: 185,
+        thermal_status: 'norm',
+        temperature_celsius: 42,
+        network_uplink_speed_mbps: 10000,
+      },
+      {
+        id: '80000000-0000-4000-8000-000000000002',
+        rack_id: '70000000-0000-4000-8000-000000000001',
+        name: 'PostgreSQL Primary',
+        hostname: '10.10.1.20',
+        u_position: 37,
+        u_height: 4,
+        ping_enabled: true,
+        ping_target: '10.10.1.20',
+        ping_status: 'up',
+        agent_host: 'postgres-primary',
+        ports: [{ port: 5432, status: 'up' }],
+        power_draw_watts: 420,
+        thermal_status: 'warning',
+        temperature_celsius: 68,
+        network_uplink_speed_mbps: 10000,
+      },
+      {
+        id: '80000000-0000-4000-8000-000000000003',
+        rack_id: '70000000-0000-4000-8000-000000000001',
+        name: 'Legacy App',
+        hostname: '10.10.1.99',
+        u_position: 21,
+        u_height: 2,
+        ping_enabled: true,
+        ping_target: '10.10.1.99',
+        ping_status: 'down',
+        agent_host: 'legacy-app',
+        ports: [
+          { port: 22, status: 'down' },
+          { port: 8080, status: 'down' },
+        ],
+        power_draw_watts: 310,
+        thermal_status: 'critical',
+        temperature_celsius: 79,
+        network_uplink_speed_mbps: 1000,
+      },
+      {
+        id: '80000000-0000-4000-8000-000000000004',
+        rack_id: '70000000-0000-4000-8000-000000000001',
+        name: 'Redis Cache',
+        hostname: '10.10.1.30',
+        u_position: 10,
+        u_height: 1,
+        ping_enabled: true,
+        ping_target: '10.10.1.30',
+        ping_status: 'up',
+        agent_host: 'redis-cache',
+        ports: [{ port: 6379, status: 'up' }],
+        power_draw_watts: 95,
+        thermal_status: 'norm',
+        temperature_celsius: 38,
+        network_uplink_speed_mbps: 1000,
+      },
+    ],
+  },
+  {
+    id: '70000000-0000-4000-8000-000000000002',
+    org_id: demoOrg.id,
+    name: 'Стойка B2',
+    location: 'Зал 1 — ряд B',
+    hall_id: '90000000-0000-4000-8000-000000000001',
+    row_id: '91000000-0000-4000-8000-000000000002',
+    map_x: 0,
+    map_z: 2,
+    map_rotation: 0,
+    height_u: 42,
+    description: 'Веб и балансировщики · пример IPMI через агента',
+    servers: [
+      {
+        id: '80000000-0000-4000-8000-000000000005',
+        rack_id: '70000000-0000-4000-8000-000000000002',
+        name: 'Nginx LB #1',
+        hostname: '10.10.2.11',
+        u_position: 40,
+        u_height: 1,
+        ping_enabled: true,
+        ping_target: '10.10.2.11',
+        ping_status: 'up',
+        agent_host: 'ipmi-demo',
+        ports: [
+          { port: 80, status: 'up' },
+          { port: 443, status: 'up' },
+        ],
+        power_draw_watts: 240,
+        thermal_status: 'norm',
+        temperature_celsius: 36,
+        network_uplink_speed_mbps: 10000,
+      },
+      {
+        id: '80000000-0000-4000-8000-000000000006',
+        rack_id: '70000000-0000-4000-8000-000000000002',
+        name: 'Nginx LB #2',
+        hostname: '10.10.2.12',
+        u_position: 38,
+        u_height: 1,
+        ping_enabled: true,
+        ping_target: '10.10.2.12',
+        ping_status: 'degraded',
+        agent_host: 'ipmi-demo-2',
+        ports: [
+          { port: 80, status: 'up' },
+          { port: 443, status: 'degraded' },
+        ],
+        power_draw_watts: 210,
+        thermal_status: 'warning',
+        temperature_celsius: 61,
+        network_uplink_speed_mbps: 1000,
+      },
+      {
+        id: '80000000-0000-4000-8000-000000000007',
+        rack_id: '70000000-0000-4000-8000-000000000002',
+        name: 'App Server 01',
+        hostname: '10.10.2.21',
+        u_position: 29,
+        u_height: 2,
+        ping_enabled: true,
+        ping_target: '10.10.2.21',
+        ping_status: 'up',
+        agent_host: 'app-01',
+        ports: [{ port: 22, status: 'up' }],
+        power_draw_watts: 320,
+        thermal_status: 'norm',
+        temperature_celsius: 44,
+        network_uplink_speed_mbps: 10000,
+      },
+    ],
+  },
+]
+
+
+export const demoPlan: UserPlan = {
+  name: 'Community (Starter)',
+  monitors_limit: 25,
+  monitors_used: demoChecks.length,
+  interval_min_seconds: 300,
+  sms_credits: 0,
+  sms_used: 0,
+  status_pages_limit: 1,
+  status_pages_used: 1,
+  trial_days_left: 0,
+}
+
+export interface ServerStats {
+  server_id: string
+  uptime_percent: number
+  avg_response_ms: number | null
+  last_checked_at: string
+  uptime_24h: number
+  uptime_7d: number
+  uptime_30d: number
+  points: { checked_at: string; status: string; response_ms: number | null }[]
+}
+
+function findDemoServer(serverId: string): RackServer | undefined {
+  for (const rack of demoRacks) {
+    const s = rack.servers.find((x) => x.id === serverId)
+    if (s) return s
+  }
+  return undefined
+}
+
+function seedFromId(id: string) {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return h
+}
+
+export function demoServerStats(serverId: string): ServerStats {
+  const server = findDemoServer(serverId)
+  const status = server ? getServerStatus(server) : 'unknown'
+  const seed = seedFromId(serverId)
+  const isDown = status === 'down'
+  const isDegraded = status === 'degraded'
+  const baseMs = isDown ? null : 8 + (seed % 120)
+  const uptime = isDown ? 87.2 + (seed % 50) / 10 : isDegraded ? 96.5 + (seed % 30) / 10 : 99.5 + (seed % 45) / 100
+  const now = Date.now()
+
+  return {
+    server_id: serverId,
+    uptime_percent: uptime,
+    avg_response_ms: baseMs,
+    last_checked_at: new Date(now - (seed % 120) * 1000).toISOString(),
+    uptime_24h: isDown ? uptime - 2 : uptime,
+    uptime_7d: uptime - (isDown ? 1.5 : 0.05),
+    uptime_30d: uptime - (isDown ? 2 : 0.1),
+    points: Array.from({ length: 96 }, (_, i) => ({
+      checked_at: new Date(now - (95 - i) * 15 * 60 * 1000).toISOString(),
+      status: isDown && i > 88 ? 'down' : isDegraded && i > 82 ? 'degraded' : 'up',
+      response_ms:
+        isDown && i > 88
+          ? null
+          : baseMs != null
+            ? baseMs + ((seed + i) % 7) * 3
+            : null,
+    })),
+  }
+}
+
+export function demoCheckStats(checkId: string, check?: Check | null) {
+  const c = check ?? demoChecks.find((x) => x.id === checkId)
+  const points = generateDemoTimelinePoints(checkId, c ?? undefined, {
+    hours: 30 * 24,
+    stepMinutes: 30,
+    liveDown: c?.status === 'down',
+  })
+  return {
+    check_id: checkId,
+    uptime_percent: c?.uptime_percent ?? 99,
+    avg_response_ms: c?.last_response_ms ?? 50,
+    points,
+  }
+}
+
+export const demoCheckLogs = (checkId: string, check?: Check | null) => {
+  const c = check ?? demoChecks.find((x) => x.id === checkId)
+  return Array.from({ length: 20 }, (_, i) => ({
+    id: `log-${i}`,
+    checked_at: new Date(Date.now() - i * 60000).toISOString(),
+    status: i === 0 && c?.status === 'down' ? 'down' : 'up',
+    response_ms: c?.last_response_ms ? c.last_response_ms + (i % 3) * 5 : null,
+    message: i === 0 && c?.status === 'down' ? 'Connection timeout' : 'OK',
+  }))
+}

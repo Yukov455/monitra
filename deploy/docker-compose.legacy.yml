@@ -1,0 +1,13 @@
+# Legacy CPU overlay (Intel Xeon E5405 and similar — no SSE4.2).
+# Usage:
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.legacy.yml up -d --build
+#
+# TimescaleDB runs on the same PostgreSQL image; no separate time-series DB required.
+
+services:
+  postgres:
+    # Pin Timescale on pg15 for broad CPU compatibility (same as base compose).
+    image: timescale/timescaledb:2.17.2-pg15
+
+  migrate:
+    image: timescale/timescaledb:2.17.2-pg15

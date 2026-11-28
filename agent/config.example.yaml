@@ -1,0 +1,7 @@
+server: https://monitra.example.com/ingest
+token: ""
+host: localhost
+interval: 10s
+logs:
+  - path: /var/log/syslog
+    service: syslog

@@ -1,0 +1,30 @@
+# Production overlay — use with:
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+services:
+  keycloak:
+    command: start --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: monitra
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-monitra}
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:?set KEYCLOAK_HOSTNAME in .env}
+      KC_PROXY: edge
+      KC_HOSTNAME_STRICT_HTTPS: "true"
+      KC_HTTP_ENABLED: "true"
+
+  api:
+    environment:
+      ENV: production
+      CORS_ORIGINS: ${CORS_ORIGINS}
+
+  nginx:
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+
+  mailhog:
+    profiles:
+      - dev

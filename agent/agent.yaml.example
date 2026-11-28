@@ -1,0 +1,8 @@
+org_id: "00000000-0000-4000-8000-000000000001"
+ingest_url: "http://localhost:8081/v1/ingest"
+api_key: "changeme"
+interval: 30s
+metrics:
+  - cpu
+  - memory
+  - disk

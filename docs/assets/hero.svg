@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0f1a"/>
+      <stop offset="1" stop-color="#151f35"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14b8a6" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1e2d4a" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#grid)" opacity="0.45"/>
+
+  <!-- pulse line -->
+  <path d="M880 300 L960 300 L984 300 L1004 256 L1024 330 L1046 230 L1068 300 L1130 300 L1150 274 L1170 300 L1280 300 L1280 420 L880 420 Z" fill="url(#area)"/>
+  <path d="M880 300 L960 300 L984 300 L1004 256 L1024 330 L1046 230 L1068 300 L1130 300 L1150 274 L1170 300 L1280 300" fill="none" stroke="url(#line)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="1046" cy="230" r="7" fill="#2dd4bf"/>
+  <circle cx="1046" cy="230" r="16" fill="#2dd4bf" opacity="0.18"/>
+
+  <!-- logo -->
+  <rect x="64" y="64" width="72" height="72" rx="18" fill="#0f172a" stroke="#1e2d4a" stroke-width="2"/>
+  <path d="M82 110 L96 92 L106 102 L120 82" stroke="#10b981" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="156" y="113" fill="#f1f5f9" font-size="44" font-weight="800" letter-spacing="-1">Monitra</text>
+  <rect x="346" y="84" width="196" height="34" rx="17" fill="#14b8a6" fill-opacity="0.14" stroke="#14b8a6" stroke-opacity="0.5"/>
+  <text x="444" y="107" fill="#2dd4bf" font-size="16" font-weight="700" text-anchor="middle">Community Edition</text>
+
+  <text x="64" y="196" fill="#f1f5f9" font-size="38" font-weight="800" letter-spacing="-0.5">Мониторинг аптайма</text>
+  <text x="64" y="242" fill="#f1f5f9" font-size="38" font-weight="800" letter-spacing="-0.5">на ваших серверах</text>
+  <text x="64" y="284" fill="#94a3b8" font-size="19">Узнайте о сбое раньше пользователей. Self-hosted, MIT.</text>
+
+  <!-- chips -->
+  <g font-size="15" font-weight="600">
+    <rect x="64" y="322" width="180" height="40" rx="10" fill="#0f1729" stroke="#1e2d4a"/>
+    <circle cx="86" cy="342" r="5" fill="#16a34a"/>
+    <text x="100" y="347" fill="#cbd5e1">9 типов проверок</text>
+    <rect x="256" y="322" width="240" height="40" rx="10" fill="#0f1729" stroke="#1e2d4a"/>
+    <circle cx="278" cy="342" r="5" fill="#e11d48"/>
+    <text x="292" y="347" fill="#cbd5e1">Алерты: Email и Telegram</text>
+    <rect x="508" y="322" width="180" height="40" rx="10" fill="#0f1729" stroke="#1e2d4a"/>
+    <circle cx="530" cy="342" r="5" fill="#ca8a04"/>
+    <text x="544" y="347" fill="#cbd5e1">Страницы статуса</text>
+    <rect x="700" y="322" width="138" height="40" rx="10" fill="#0f1729" stroke="#1e2d4a"/>
+    <circle cx="722" cy="342" r="5" fill="#2dd4bf"/>
+    <text x="736" y="347" fill="#cbd5e1">Агент на Go</text>
+  </g>
+
+  <!-- status card -->
+  <g transform="translate(930 70)">
+    <rect width="286" height="118" rx="16" fill="#0f1729" stroke="#1e2d4a" stroke-width="1.5"/>
+    <text x="20" y="34" fill="#94a3b8" font-size="13" font-weight="700" letter-spacing="1">АПТАЙМ · 30 ДНЕЙ</text>
+    <text x="20" y="74" fill="#f1f5f9" font-size="34" font-weight="800">99,98%</text>
+    <g transform="translate(20 88)">
+      <rect x="0" width="6" height="16" rx="2" fill="#16a34a"/><rect x="9" width="6" height="16" rx="2" fill="#16a34a"/><rect x="18" width="6" height="16" rx="2" fill="#16a34a"/><rect x="27" width="6" height="16" rx="2" fill="#16a34a"/><rect x="36" width="6" height="16" rx="2" fill="#16a34a"/><rect x="45" width="6" height="16" rx="2" fill="#16a34a"/><rect x="54" width="6" height="16" rx="2" fill="#ca8a04"/><rect x="63" width="6" height="16" rx="2" fill="#16a34a"/><rect x="72" width="6" height="16" rx="2" fill="#16a34a"/><rect x="81" width="6" height="16" rx="2" fill="#16a34a"/><rect x="90" width="6" height="16" rx="2" fill="#16a34a"/><rect x="99" width="6" height="16" rx="2" fill="#16a34a"/><rect x="108" width="6" height="16" rx="2" fill="#16a34a"/><rect x="117" width="6" height="16" rx="2" fill="#e11d48"/><rect x="126" width="6" height="16" rx="2" fill="#16a34a"/><rect x="135" width="6" height="16" rx="2" fill="#16a34a"/><rect x="144" width="6" height="16" rx="2" fill="#16a34a"/><rect x="153" width="6" height="16" rx="2" fill="#16a34a"/><rect x="162" width="6" height="16" rx="2" fill="#16a34a"/><rect x="171" width="6" height="16" rx="2" fill="#16a34a"/><rect x="180" width="6" height="16" rx="2" fill="#16a34a"/><rect x="189" width="6" height="16" rx="2" fill="#16a34a"/><rect x="198" width="6" height="16" rx="2" fill="#16a34a"/><rect x="207" width="6" height="16" rx="2" fill="#16a34a"/><rect x="216" width="6" height="16" rx="2" fill="#16a34a"/><rect x="225" width="6" height="16" rx="2" fill="#16a34a"/><rect x="234" width="6" height="16" rx="2" fill="#16a34a"/>
+    </g>
+  </g>
+</svg>
